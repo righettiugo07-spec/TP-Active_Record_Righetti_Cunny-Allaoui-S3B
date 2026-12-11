@@ -23,8 +23,8 @@ public class Film {
     }
 
     public static Film findById(int id) throws SQLException {
-        Connection connect = DBConnection.getConnection();
-        PreparedStatement prep = connect.prepareStatement("SELECT * FROM Film WHERE id=?;");
+        Connection connect = DBConnection.getInstance().getConnection();
+        PreparedStatement prep = connect.prepareStatement("SELECT * FROM film WHERE id=?;");
         prep.setInt(1, id);
         prep.execute();
         ResultSet rs = prep.getResultSet();
@@ -40,21 +40,21 @@ public class Film {
     }
 
     public static void createTable() throws SQLException {
-        Connection connect = DBConnection.getConnection();
-        String createString = "CREATE TABLE Film ( "
+        Connection connect = DBConnection.getInstance().getConnection();
+        String createString = "CREATE TABLE film ( "
                 + "id INTEGER AUTO_INCREMENT, "
                 + "titre varchar(40) NOT NULL, "
                 + "id_rea INTEGER DEFAULT NULL, "
                 + "PRIMARY KEY (id), "
-                + "FOREIGN KEY (id_rea) REFERENCES Personne(id))";
+                + "FOREIGN KEY (id_rea) REFERENCES personne(id))";
         Statement stmt = connect.createStatement();
         stmt.executeUpdate(createString);
     }
 
     public static void deleteTable() throws SQLException {
-        Connection connect = DBConnection.getConnection();
+        Connection connect = DBConnection.getInstance().getConnection();
         Statement stmt = connect.createStatement();
-        stmt.executeUpdate("DROP TABLE IF EXISTS Film");
+        stmt.executeUpdate("DROP TABLE IF EXISTS film");
     }
 
     public int getId() {

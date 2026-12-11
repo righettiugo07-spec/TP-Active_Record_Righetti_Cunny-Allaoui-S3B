@@ -24,7 +24,7 @@ public class Personne {
     }
 
     public static Personne findById(int id) throws SQLException {
-        Connection connect = DBConnection.getConnection();
+        Connection connect = DBConnection.getInstance().getConnection();
         String sql = "SELECT * FROM personne WHERE id = ?;";
         PreparedStatement prep = connect.prepareStatement(sql);
         prep.setInt(1, id);
@@ -41,7 +41,7 @@ public class Personne {
     }
 
     public static ArrayList<Personne> findByName(String nom) throws SQLException {
-        Connection connect = DBConnection.getConnection();
+        Connection connect = DBConnection.getInstance().getConnection();
         String sql = "SELECT * FROM personne WHERE nom = ?;";
         PreparedStatement prep = connect.prepareStatement(sql);
         prep.setString(1, nom);
@@ -58,7 +58,7 @@ public class Personne {
     }
 
     public static ArrayList<Personne> findAll() throws SQLException {
-        Connection connect = DBConnection.getConnection();
+        Connection connect = DBConnection.getInstance().getConnection();
         String sql = "SELECT * FROM personne;";
         PreparedStatement prep = connect.prepareStatement(sql);
 
@@ -75,7 +75,7 @@ public class Personne {
     }
 
     public static void createTable() throws SQLException {
-        Connection connect = DBConnection.getConnection();
+        Connection connect = DBConnection.getInstance().getConnection();
         String createString = "CREATE TABLE personne ("
                 + "id INTEGER AUTO_INCREMENT, "
                 + "nom VARCHAR(40) NOT NULL, "
@@ -86,7 +86,7 @@ public class Personne {
     }
 
     public static void deleteTable() throws SQLException {
-        Connection connect = DBConnection.getConnection();
+        Connection connect = DBConnection.getInstance().getConnection();
         String deleteString = "DROP TABLE personne;";
         Statement stmt = connect.createStatement();
         stmt.executeUpdate(deleteString);
