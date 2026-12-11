@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 
 public class Film {
 
@@ -41,6 +42,18 @@ public class Film {
         return Personne.findById(this.id_real);
     }
 
+    public static ArrayList<Film> findByRealisateur(Personne p) throws SQLException {
+        Connection connect = DBConnection.getInstance().getConnection();
+        PreparedStatement prep = connect.prepareStatement("SELECT * FROM film WHERE id_rea=?;");
+        prep.setInt(1, p.getId());
+        ResultSet rs = prep.executeQuery();
+        ArrayList<Film> res = new ArrayList<>();
+        while (rs.next()) {
+            res.add(new Film(rs.getInt("id"), rs.getInt("id_rea"), rs.getString("titre")));
+        }
+        return res;
+    }
+
     public static void createTable() throws SQLException {
         Connection connect = DBConnection.getInstance().getConnection();
         String createString = "CREATE TABLE film ( "
@@ -67,6 +80,39 @@ public class Film {
             prep.executeUpdate();
             this.id = -1;
         }
+    }
+
+    public void save() throws SQLException, RealisateurAbsentException {
+        if (this.id_real == -1) {
+            throw new RealisateurAbsentException();
+        }
+        if (this.id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    private void saveNew() throws SQLException {
+        Connection connect = DBConnection.getInstance().getConnection();
+        PreparedStatement prep = connect.prepareStatement("INSERT INTO film (titre, id_rea) VALUES (?,?);",
+                Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, this.titre);
+        prep.setInt(2, this.id_real);
+        prep.executeUpdate();
+        ResultSet rs = prep.getGeneratedKeys();
+        if (rs.next()) {
+            this.id = rs.getInt(1);
+        }
+    }
+
+    private void update() throws SQLException {
+        Connection connect = DBConnection.getInstance().getConnection();
+        PreparedStatement prep = connect.prepareStatement("UPDATE film SET titre=?, id_rea=? WHERE id=?;");
+        prep.setString(1, this.titre);
+        prep.setInt(2, this.id_real);
+        prep.setInt(3, this.id);
+        prep.executeUpdate();
     }
 
     public int getId() {
