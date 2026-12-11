@@ -59,6 +59,16 @@ public class Film {
         stmt.executeUpdate("DROP TABLE IF EXISTS film");
     }
 
+    public void delete() throws SQLException {
+        if (this.id != -1) {
+            Connection connect = DBConnection.getInstance().getConnection();
+            PreparedStatement prep = connect.prepareStatement("DELETE FROM film WHERE id=?;");
+            prep.setInt(1, this.id);
+            prep.executeUpdate();
+            this.id = -1;
+        }
+    }
+
     public int getId() {
         return id;
     }
