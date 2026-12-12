@@ -94,6 +94,57 @@ public class Personne {
         stmt.executeUpdate(deleteString);
     }
 
+    // --- Partie 3 : toString ---
+    @Override
+    public String toString() {
+        return "Personne [id=" + this.id + ", nom=" + this.nom + ", prenom=" + this.prenom + "]";
+    }
+
+    // --- Partie 4 (Q8.4) : delete ---
+    public void delete() throws SQLException {
+        if (this.id == -1) {
+            return;
+        }
+        Connection connect = DBConnection.getInstance().getConnection();
+        String sql = "DELETE FROM personne WHERE id = ?";
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setInt(1, this.id);
+        prep.executeUpdate();
+        this.id = -1;
+    }
+
+    // --- Partie 5 (Q8.5) : save, saveNew, update ---
+    public void save() throws SQLException {
+        if (this.id == -1) {
+            this.saveNew();
+        } else {
+            this.update();
+        }
+    }
+
+    private void saveNew() throws SQLException {
+        Connection connect = DBConnection.getInstance().getConnection();
+        String sql = "INSERT INTO personne (nom, prenom) VALUES (?, ?)";
+        PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, this.nom);
+        prep.setString(2, this.prenom);
+        prep.executeUpdate();
+
+        ResultSet rs = prep.getGeneratedKeys();
+        if (rs.next()) {
+            this.id = rs.getInt(1);
+        }
+    }
+
+    private void update() throws SQLException {
+        Connection connect = DBConnection.getInstance().getConnection();
+        String sql = "UPDATE personne SET nom = ?, prenom = ? WHERE id = ?";
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setString(1, this.nom);
+        prep.setString(2, this.prenom);
+        prep.setInt(3, this.id);
+        prep.executeUpdate();
+    }
 
     public String getNom(){
         return this.nom;
