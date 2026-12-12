@@ -1,12 +1,10 @@
 package activeRecord;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.Properties;
 
 public class PrincipaleJDBC {
 
@@ -14,29 +12,10 @@ public class PrincipaleJDBC {
 
     public static void main(String[] args) {
 
-        // variables de connection
-        String userName = "root";
-        String password = "";
-        String serverName = "127.0.0.1";
-        String portNumber = "3306";
-        String tableName = "personne";
-
-        // il faut une base nommee testPersonne !
-        String dbName = "testpersonne";
-
         try {
-            // chargement du driver jdbc
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            // Q3.1 : la connexion est fournie par le Singleton DBConnection
+            Connection connect = DBConnection.getInstance().getConnection();
 
-            // creation de la connection
-            Properties connectionProps = new Properties();
-            connectionProps.put("user", userName);
-            connectionProps.put("password", password);
-            String urlDB = "jdbc:mysql://" + serverName + ":";
-            urlDB += portNumber + "/" + dbName;
-            System.out.println(urlDB);
-            Connection connect = DriverManager.getConnection(urlDB, connectionProps);
-            //Connection connect = DriverManager.getConnection("jdbc:mysql://db4free.net/testpersonne","scruzlara", "root2014");
             // creation de la table Personne
             String createString = "CREATE TABLE Personne ( "
                     + "ID INTEGER  AUTO_INCREMENT, " + "NOM varchar(40) NOT NULL, "
@@ -47,6 +26,8 @@ public class PrincipaleJDBC {
             // ajout de personne avec requete preparee
             String SQLPrep = "INSERT INTO Personne (nom, prenom) VALUES (?,?);";
             PreparedStatement prep;
+
+
             //l'option RETURN_GENERATED_KEYS permet de recuperer l'id
             prep = connect.prepareStatement(SQLPrep,
                     Statement.RETURN_GENERATED_KEYS);
@@ -107,7 +88,7 @@ public class PrincipaleJDBC {
                 System.out.println("-> (" + id + ") " + nom + ", " + prenom);
             }
 
-            // met � jour personne 2
+            // met à jour personne 2
             String SQLprep = "update Personne set nom=?, prenom=? where id=?;";
             prep1 = connect.prepareStatement(SQLprep);
             prep1.setString(1, "R_i_d_l_e_y");
@@ -137,9 +118,6 @@ public class PrincipaleJDBC {
 
         } catch (SQLException e) {
             System.out.println("*** ERREUR SQL ***");
-            e.printStackTrace();
-        } catch (ClassNotFoundException e) {
-            System.out.println("*** ERREUR lors du chargement du driver ***");
             e.printStackTrace();
         } catch (Exception e) {
             System.out.println("*** ERREUR inconnue... ***");
